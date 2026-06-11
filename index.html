@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>1000 MW Thermal Power Plant Simulator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .control {
+            margin-bottom: 15px;
+        }
+
+        .output {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+        }
+
+        input[type=range] {
+            width: 300px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>1000 MW Coal Thermal Power Plant</h1>
+
+<div class="control">
+    Coal Feed:
+    <input id="coal" type="range" min="40" max="120" value="100">
+    <span id="coalVal">100</span> %
+</div>
+
+<div class="control">
+    Boiler Temperature:
+    <input id="temp" type="range" min="450" max="600" value="540">
+    <span id="tempVal">540</span> °C
+</div>
+
+<div class="control">
+    Steam Pressure:
+    <input id="pressure" type="range" min="100" max="200" value="170">
+    <span id="pressureVal">170</span> bar
+</div>
+
+<div class="control">
+    Cooling Water Flow:
+    <input id="cooling" type="range" min="50" max="120" value="100">
+    <span id="coolingVal">100</span> %
+</div>
+
+<div class="output">
+    <h3>Plant Status</h3>
+
+    Power Output:
+    <span id="power"></span> MW
+    <br><br>
+
+    Efficiency:
+    <span id="eff"></span> %
+    <br><br>
+
+    CO₂ Emissions:
+    <span id="co2"></span> t/hr
+    <br><br>
+
+    Status:
+    <span id="status"></span>
+</div>
+
+<script>
+
+const DESIGN_CAPACITY = 1000;
+
+const coal = document.getElementById("coal");
+const temp = document.getElementById("temp");
+const pressure = document.getElementById("pressure");
+const cooling = document.getElementById("cooling");
+
+function update() {
+
+    coalVal.textContent = coal.value;
+    tempVal.textContent = temp.value;
+    pressureVal.textContent = pressure.value;
+    coolingVal.textContent = cooling.value;
+
+    let coalFactor = coal.value / 100;
+
+    let tempFactor =
+        1 - Math.abs(temp.value - 540) / 300;
+
+    let pressureFactor =
+        1 - Math.abs(pressure.value - 170) / 200;
+
+    let coolingFactor =
+        1 - Math.abs(cooling.value - 100) / 200;
+
+    let efficiency =
+        38 *
+        tempFactor *
+        pressureFactor *
+        coolingFactor;
+
+    efficiency = Math.max(10, efficiency);
+
+    let power =
+        DESIGN_CAPACITY *
+        coalFactor *
+        tempFactor *
+        pressureFactor;
+
+    power = Math.max(0, power);
+
+    let co2 =
+        power * 0.95;
+
+    let status = "Normal";
+
+    if (temp.value > 590)
+        status = "⚠ Boiler Overheating";
+
+    if (pressure.value > 195)
+        status = "⚠ High Pressure";
+
+    if (cooling.value < 60)
+        status = "⚠ Condenser Inefficient";
+
+    if (
+        temp.value > 595 ||
+        pressure.value > 198
+    ) {
+        status = "🔴 PLANT TRIP";
+        power = 0;
+    }
+
+    document.getElementById("power").textContent =
+        power.toFixed(0);
+
+    document.getElementById("eff").textContent =
+        efficiency.toFixed(1);
+
+    document.getElementById("co2").textContent =
+        co2.toFixed(0);
+
+    document.getElementById("status").textContent =
+        status;
+}
+
+document.querySelectorAll("input")
+    .forEach(i => i.addEventListener("input", update));
+
+update();
+
+</script>
+
+</body>
+</html>
